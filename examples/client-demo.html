@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bridjet - ERC-4337 Account Abstraction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+            margin-top: 10px;
+        }
+        .btn-secondary:hover {
+            background: #e0e0e0;
+            box-shadow: none;
+        }
+        .divider {
+            text-align: center;
+            margin: 30px 0;
+            color: #999;
+            position: relative;
+        }
+        .divider::before,
+        .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background: #e0e0e0;
+        }
+        .divider::before { left: 0; }
+        .divider::after { right: 0; }
+        .oauth-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 10px;
+        }
+        .oauth-btn:hover {
+            border-color: #667eea;
+            background: #f9f9f9;
+        }
+        .info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #1976d2;
+        }
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .error {
+            background: #ffebee;
+            color: #c62828;
+        }
+        .wallet-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+        .wallet-info strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        .wallet-info code {
+            background: white;
+            padding: 5px 8px;
+            border-radius: 4px;
+            display: block;
+            margin-top: 5px;
+            word-break: break-all;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Bridjet</h1>
+        <p class="subtitle">ERC-4337 Account Abstraction with Email & OAuth</p>
+
+        <div id="authSection">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email" placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="••••••••">
+            </div>
+            <button class="btn" onclick="login()">Login</button>
+            <button class="btn btn-secondary" onclick="register()">Register New Account</button>
+
+            <div class="divider">OR</div>
+
+            <button class="oauth-btn" onclick="oauthLogin('google')">
+                <svg width="18" height="18" viewBox="0 0 18 18">
+                    <path fill="#4285F4" d="M16.51 8H8.98v3h4.3c-.18 1-.74 1.48-1.6 2.04v2.01h2.6a7.8 7.8 0 0 0 2.38-5.88c0-.57-.05-.66-.15-1.18z"/>
+                    <path fill="#34A853" d="M8.98 17c2.16 0 3.97-.72 5.3-1.94l-2.6-2a4.8 4.8 0 0 1-7.18-2.54H1.83v2.07A8 8 0 0 0 8.98 17z"/>
+                    <path fill="#FBBC05" d="M4.5 10.52a4.8 4.8 0 0 1 0-3.04V5.41H1.83a8 8 0 0 0 0 7.18l2.67-2.07z"/>
+                    <path fill="#EA4335" d="M8.98 4.18c1.17 0 2.23.4 3.06 1.2l2.3-2.3A8 8 0 0 0 1.83 5.4L4.5 7.49a4.77 4.77 0 0 1 4.48-3.3z"/>
+                </svg>
+                Continue with Google
+            </button>
+
+            <button class="oauth-btn" onclick="oauthLogin('github')">
+                <svg width="18" height="18" viewBox="0 0 16 16" fill="#333">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+                Continue with GitHub
+            </button>
+        </div>
+
+        <div id="walletSection" style="display: none;">
+            <div class="wallet-info">
+                <strong>🎉 Connected!</strong>
+                <div style="margin-top: 10px;">
+                    <strong>Email:</strong>
+                    <code id="userEmail"></code>
+                </div>
+                <div style="margin-top: 10px;">
+                    <strong>Smart Account:</strong>
+                    <code id="smartAccount"></code>
+                </div>
+                <div style="margin-top: 10px;">
+                    <strong>Balance:</strong>
+                    <code id="balance"></code>
+                </div>
+            </div>
+            <button class="btn" onclick="logout()">Logout</button>
+        </div>
+
+        <div id="message"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:4000/api';
+
+        function showMessage(text, type = 'info') {
+            const msg = document.getElementById('message');
+            msg.innerHTML = `<div class="info ${type}">${text}</div>`;
+            setTimeout(() => msg.innerHTML = '', 5000);
+        }
+
+        async function register() {
+            const email = document.getElementById('email').value;
+            if (!email) {
+                showMessage('Please enter an email', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email }),
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    showMessage('✅ Check your email for activation link!', 'success');
+                } else {
+                    showMessage(data.message || 'Registration failed', 'error');
+                }
+            } catch (error) {
+                showMessage('Network error', 'error');
+            }
+        }
+
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (!email || !password) {
+                showMessage('Please enter email and password', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password }),
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    localStorage.setItem('token', data.accessToken);
+                    localStorage.setItem('privateKey', data.privateKey);
+                    localStorage.setItem('email', data.user.email);
+                    showMessage('✅ Login successful!', 'success');
+                    await loadWallet();
+                } else {
+                    showMessage(data.message || 'Login failed', 'error');
+                }
+            } catch (error) {
+                showMessage('Network error', 'error');
+            }
+        }
+
+        function oauthLogin(provider) {
+            window.location.href = `${API_URL}/oauth/${provider}`;
+        }
+
+        async function loadWallet() {
+            const token = localStorage.getItem('token');
+            const privateKey = localStorage.getItem('privateKey');
+            const email = localStorage.getItem('email');
+
+            if (!token || !privateKey) return;
+
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('walletSection').style.display = 'block';
+            document.getElementById('userEmail').textContent = email;
+
+            try {
+                // Get Smart Account address
+                const res = await fetch(`${API_URL}/wallet/account`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ privateKey }),
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    document.getElementById('smartAccount').textContent = data.smartAccountAddress;
+                    
+                    // Get balance
+                    const balanceRes = await fetch(`${API_URL}/wallet/balance`, {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ smartAccountAddress: data.smartAccountAddress }),
+                    });
+                    const balanceData = await balanceRes.json();
+                    document.getElementById('balance').textContent = `${balanceData.balance} wei`;
+                }
+            } catch (error) {
+                showMessage('Error loading wallet', 'error');
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            document.getElementById('authSection').style.display = 'block';
+            document.getElementById('walletSection').style.display = 'none';
+            showMessage('Logged out', 'info');
+        }
+
+        // Check if logged in on page load
+        window.onload = () => {
+            // Handle OAuth callback
+            const urlParams = new URLSearchParams(window.location.search);
+            const token = urlParams.get('token');
+            const pk = urlParams.get('pk');
+            
+            if (token && pk) {
+                localStorage.setItem('token', token);
+                localStorage.setItem('privateKey', pk);
+                window.history.replaceState({}, document.title, '/');
+                loadWallet();
+            } else if (localStorage.getItem('token')) {
+                loadWallet();
+            }
+        };
+    </script>
+</body>
+</html>
